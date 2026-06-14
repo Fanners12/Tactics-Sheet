@@ -1,11 +1,11 @@
 {
-  "name": "Tactics Sheet",
-  "short_name": "TacticSheet",
+  "name": "Shannon Town United - Tactics Sheet",
+  "short_name": "STU Tactics",
   "description": "Soccer tactics cheat sheet: counter formations, defensive blocks, pressing and transitions",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0F2818",
-  "theme_color": "#1B4332",
+  "background_color": "#0A1628",
+  "theme_color": "#0A1628",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Tactics Sheet</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1B4332">
+<meta name="theme-color" content="#0A1628">
 <style>
   :root {
-    --pitch-deep: #0F2818;
-    --pitch: #1B4332;
-    --pitch-mid: #2D6A4F;
-    --pitch-light: #40916C;
-    --accent: #74C69D;
-    --chalk: #F1FAEE;
-    --chalk-dim: #B7CCC2;
-    --amber: #E9C46A;
+    --pitch-deep: #0A1628;
+    --pitch: #0F2438;
+    --pitch-mid: #16344E;
+    --pitch-light: #1F4A6E;
+    --accent: #6EC1E4;
+    --chalk: #F1F6FA;
+    --chalk-dim: #A9BDD0;
+    --amber: #C9A227;
     --danger: #E76F51;
-    --line: rgba(241,250,238,0.12);
+    --line: rgba(241,246,250,0.12);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -33,7 +33,7 @@
   body {
     background-image:
       repeating-linear-gradient(90deg, transparent 0, transparent 79px, rgba(255,255,255,0.02) 79px, rgba(255,255,255,0.02) 80px),
-      linear-gradient(180deg, var(--pitch-deep) 0%, #0a1d10 100%);
+      linear-gradient(180deg, var(--pitch-deep) 0%, #050b15 100%);
   }
 
   .display { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0.02em; }
@@ -56,20 +56,34 @@
     margin-bottom: 12px;
   }
 
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .club-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
   h1 {
     font-size: 1.5rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--chalk);
   }
-  h1 span { color: var(--accent); }
+  h1 span { color: var(--amber); }
 
   .subtitle {
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     text-transform: uppercase;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
     color: var(--chalk-dim);
     font-family: 'Roboto Mono', monospace;
+    white-space: nowrap;
   }
 
   /* Tabs */
@@ -424,9 +438,12 @@
 
 <header>
   <div class="header-top">
-    <div>
-      <h1>TACTIC<span>S</span>HEET</h1>
-      <div class="subtitle">Formations · Blocks · Pressing</div>
+    <div class="header-brand">
+      <img src="logo.png" alt="Shannon Town United AFC crest" class="club-logo">
+      <div>
+        <h1>TACTIC<span>S</span>HEET</h1>
+        <div class="subtitle">Shannon Town United · Formations · Blocks · Pressing</div>
+      </div>
     </div>
   </div>
   <div class="tabs" id="tabs">
