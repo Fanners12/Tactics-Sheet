@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tactics Sheet</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B4332">
+<style>
+  :root {
+    --pitch-deep: #0F2818;
+    --pitch: #1B4332;
+    --pitch-mid: #2D6A4F;
+    --pitch-light: #40916C;
+    --accent: #74C69D;
+    --chalk: #F1FAEE;
+    --chalk-dim: #B7CCC2;
+    --amber: #E9C46A;
+    --danger: #E76F51;
+    --line: rgba(241,250,238,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--pitch-deep);
+    color: var(--chalk);
+    font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0, transparent 79px, rgba(255,255,255,0.02) 79px, rgba(255,255,255,0.02) 80px),
+      linear-gradient(180deg, var(--pitch-deep) 0%, #0a1d10 100%);
+  }
+
+  .display { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0.02em; }
+  .mono { font-family: 'Roboto Mono', 'Courier New', monospace; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: linear-gradient(180deg, var(--pitch-deep) 80%, transparent);
+    padding: 18px 16px 8px;
+    backdrop-filter: blur(6px);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--chalk);
+  }
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--chalk-dim);
+    font-family: 'Roboto Mono', monospace;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex: 0 0 auto;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.03);
+    color: var(--chalk-dim);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: var(--pitch-deep);
+    border-color: var(--accent);
+  }
+  .tab:active { transform: scale(0.97); }
+
+  /* Search */
+  .search-wrap {
+    padding: 10px 16px 4px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.04);
+    color: var(--chalk);
+    font-size: 0.9rem;
+    font-family: inherit;
+  }
+  .search-wrap input::placeholder { color: var(--chalk-dim); }
+  .search-wrap input:focus { outline: none; border-color: var(--accent); }
+
+  main {
+    padding: 12px 16px 60px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* Cards grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card:active { transform: scale(0.97); background: rgba(255,255,255,0.06); }
+
+  .card .mini-pitch {
+    width: 100%;
+    aspect-ratio: 1.5/1;
+    border-radius: 8px;
+    background: var(--pitch-mid);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .card-title {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--chalk);
+  }
+
+  .card-sub {
+    font-size: 0.72rem;
+    color: var(--chalk-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* List cards (for blocks/pressing) */
+  .list-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .list-card:active { background: rgba(255,255,255,0.06); }
+  .list-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .list-card-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .list-card-icon {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .list-card-desc {
+    font-size: 0.82rem;
+    color: var(--chalk-dim);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* Detail overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--pitch-deep);
+    z-index: 100;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .overlay.open { transform: translateY(0); }
+
+  .overlay-header {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(180deg, var(--pitch-deep) 70%, transparent);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 10;
+  }
+  .back-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.04);
+    color: var(--chalk);
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .back-btn:active { background: rgba(255,255,255,0.1); }
+
+  .overlay-title {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .overlay-sub {
+    font-size: 0.7rem;
+    color: var(--chalk-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .overlay-body {
+    padding: 0 16px 60px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* Pitch diagram (large) */
+  .pitch-stage {
+    width: 100%;
+    aspect-ratio: 1.45/1;
+    background: var(--pitch-mid);
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  /* Formation toggle */
+  .toggle-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .toggle-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.03);
+    color: var(--chalk-dim);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    text-align: center;
+  }
+  .toggle-btn.active {
+    background: rgba(116, 198, 157, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Content blocks */
+  .block {
+    margin-bottom: 16px;
+  }
+  .block-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .block-icon {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .icon-target { background: rgba(116,198,157,0.18); color: var(--accent); }
+  .icon-warn { background: rgba(231,111,81,0.18); color: var(--danger); }
+  .icon-key { background: rgba(233,196,106,0.18); color: var(--amber); }
+
+  .block-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--chalk);
+  }
+
+  .block ul {
+    list-style: none;
+    padding-left: 34px;
+  }
+  .block ul li {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--chalk-dim);
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .block ul li::before {
+    content: '—';
+    position: absolute;
+    left: -16px;
+    color: var(--accent);
+  }
+  .block p {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--chalk-dim);
+    padding-left: 34px;
+  }
+
+  .key-trigger {
+    background: rgba(233,196,106,0.08);
+    border: 1px solid rgba(233,196,106,0.25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    color: var(--amber);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .key-trigger b { color: var(--chalk); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 14px;
+    font-size: 0.7rem;
+    color: var(--chalk-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot-you { background: var(--accent); }
+  .dot-opp { background: var(--danger); }
+  .dot-zone { background: var(--amber); opacity: 0.5; }
+
+  .empty {
+    text-align: center;
+    color: var(--chalk-dim);
+    padding: 40px 0;
+    font-size: 0.9rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .overlay { transition: none; }
+  }
+
+  /* Focus visibility */
+  .tab:focus-visible, .card:focus-visible, .list-card:focus-visible,
+  .back-btn:focus-visible, .toggle-btn:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>TACTIC<span>S</span>HEET</h1>
+      <div class="subtitle">Formations · Blocks · Pressing</div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-tab="formations">Counter Formations</div>
+    <div class="tab" data-tab="blocks">Defensive Blocks</div>
+    <div class="tab" data-tab="pressing">Pressing & Transitions</div>
+  </div>
+</header>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Search e.g. '4-3-3' or 'low block'">
+</div>
+
+<main id="main"></main>
+
+<!-- Detail overlay -->
+<div class="overlay" id="overlay">
+  <div class="overlay-header">
+    <div class="back-btn" id="backBtn" role="button" aria-label="Back" tabindex="0">←</div>
+    <div>
+      <div class="overlay-title" id="overlayTitle"></div>
+      <div class="overlay-sub" id="overlaySub"></div>
+    </div>
+  </div>
+  <div class="overlay-body" id="overlayBody"></div>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+
+// Positions are normalized 0-100 on a 145x100 pitch (x = length, y = width)
+// Standard reference shapes by formation
+const FORMATION_SHAPES = {
+  "4-4-2": [
+    [8,50],[22,18],[22,38],[22,62],[22,82],
+    [42,18],[42,38],[42,62],[42,82],
+    [62,38],[62,62]
+  ],
+  "4-3-3": [
+    [8,50],[22,18],[22,38],[22,62],[22,82],
+    [44,32],[40,50],[44,68],
+    [65,22],[68,50],[65,78]
+  ],
+  "4-2-3-1": [
+    [8,50],[22,18],[22,38],[22,62],[22,82],
+    [38,38],[38,62],
+    [58,20],[58,50],[58,80],
+    [72,50]
+  ],
+  "4-1-4-1": [
+    [8,50],[22,18],[22,38],[22,62],[22,82],
+    [36,50],
+    [54,18],[54,38],[54,62],[54,82],
+    [72,50]
+  ],
+  "3-5-2": [
+    [8,50],[22,28],[22,50],[22,72],
+    [42,12],[44,35],[42,50],[44,65],[42,88],
+    [64,40],[64,60]
+  ],
+  "3-4-3": [
+    [8,50],[22,28],[22,50],[22,72],
+    [42,18],[42,40],[42,60],[42,82],
+    [65,22],[68,50],[65,78]
+  ],
+  "5-3-2": [
+    [8,50],[18,10],[20,30],[20,50],[20,70],[18,90],
+    [44,32],[42,50],[44,68],
+    [64,40],[64,60]
+  ],
+  "4-5-1": [
+    [8,50],[22,18],[22,38],[22,62],[22,82],
+    [48,12],[46,32],[44,50],[46,68],[48,88],
+    [72,50]
+  ]
+};
+
+const FORMATION_KEYS = Object.keys(FORMATION_SHAPES);
+
+// Counter data: keyed by OPPONENT formation
+const COUNTERS = {
+  "4-4-2": {
+    label: "Opponent: 4-4-2",
+    recommended: ["4-3-3", "3-4-3", "4-2-3-1"],
+    overload: "Build a numbers advantage in central midfield — their flat midfield two banks can be split with a 3rd central runner.",
+    weaknesses: [
+      "Space between the two banks of four (between midfield and defensive lines)",
+      "Wide areas behind the fullbacks when their wide midfielders are pulled inside",
+      "Strikers can be isolated from midfield if your build-up draws their midfield line forward"
+    ],
+    plan: [
+      "Use a double pivot or extra #10 to outnumber their flat midfield 2 — overload central zones 3v2",
+      "Stretch their back four with width from wing-backs or inverted wingers to create 1v1s on the flanks",
+      "Play through the 'channels' — the gaps between their CB and FB — with runners from midfield"
+    ],
+    avoid: [
+      "Don't play too direct/long — their 2 strikers + flat midfield can win second balls easily",
+      "Avoid crowding the same central lane as their midfield duo without a numerical plan"
+    ],
+    keyTrigger: "When their wide midfielder steps to press your fullback, the space behind them (in the channel) opens immediately — target with a third-man run or quick switch.",
+    zones: [[50,30,12,40]] // x,y,w,h highlight zone (between the lines)
+  },
+  "4-3-3": {
+    label: "Opponent: 4-3-3",
+    recommended: ["4-2-3-1", "3-5-2", "4-1-4-1"],
+    overload: "Their front 3 presses high but can be bypassed centrally if you have a deep pivot that's protected — overload behind their midfield 3.",
+    weaknesses: [
+      "Space in front of their back 4 if their midfield 3 is drawn into pressing high",
+      "Wide channels left by their wingers tucking in to press centrally",
+      "Fullbacks can be exposed 1v1 if their winger presses and isn't covered"
+    ],
+    plan: [
+      "Use a deep-lying pivot (double 6) to receive between their front 3 and midfield 3 — forces a midfielder to break shape",
+      "Switch play quickly to the far side before their compact shape can shift across",
+      "Attack the space behind the pressing winger with overlapping fullback runs"
+    ],
+    avoid: [
+      "Don't build slowly through a single pivot — their front 3 + midfield can trap and win it high",
+      "Avoid playing into the central press zone without an escape pass pre-planned"
+    ],
+    keyTrigger: "When their winger jumps to press your fullback, the space in behind on that flank is the release valve — go early and direct into that channel.",
+    zones: [[40,38,15,24]]
+  },
+  "4-2-3-1": {
+    label: "Opponent: 4-2-3-1",
+    recommended: ["4-3-3", "3-4-3", "4-4-2"],
+    overload: "The double pivot screens centrally but leaves the channels between fullback and CB open — and the #10 can be bypassed with quick switches.",
+    weaknesses: [
+      "Channels either side of the double pivot (half-spaces) are lightly protected",
+      "Lone striker can be outnumbered at the back if your CBs play out under control",
+      "Width: their wide #10-line players often narrow, leaving fullbacks exposed"
+    ],
+    plan: [
+      "Play into the half-spaces beside the double pivot — your #8s or inside forwards receive turned",
+      "Use your wide players (wingers/wing-backs) to stretch their fullbacks 1v1",
+      "Build superiority at the back (3v1 or 4v1 vs lone striker) to progress calmly"
+    ],
+    avoid: [
+      "Don't force passes straight through the double pivot — that's their strongest zone",
+      "Avoid isolating a winger against a back 4 without quick combination support"
+    ],
+    keyTrigger: "If their #10 ball-watches or jumps to press a center-back, a central passing lane opens directly to your deep midfielder — play first-time through it.",
+    zones: [[42,15,14,18],[42,67,14,18]]
+  },
+  "3-5-2": {
+    label: "Opponent: 3-5-2",
+    recommended: ["4-3-3", "4-2-3-1", "3-4-3"],
+    overload: "Their wing-backs are isolated in wide areas — attack in behind them and overload the half-spaces their CBs vacate when shifting across.",
+    weaknesses: [
+      "Space behind opposition wing-backs when they push up to support attack",
+      "Wide areas in general — a back 3 + 2 wing-backs can be stretched if both flanks are attacked simultaneously",
+      "Two strikers can be outnumbered if you build with 3 at the back yourself"
+    ],
+    plan: [
+      "Attack both flanks at once to prevent their wing-backs recovering — overload one side, switch to isolate the other",
+      "Target the space in behind the wing-back with runs from a winger or overlapping fullback",
+      "Use a front 3 to occupy their back 3 1v1, freeing central midfielders to exploit space between lines"
+    ],
+    avoid: [
+      "Don't attack centrally into their numerical advantage (5 in midfield) without first stretching them wide",
+      "Avoid slow build-up that allows their wing-backs to recover into a back 5"
+    ],
+    keyTrigger: "When their wing-back steps forward to engage your winger, the space behind is immediate — a ball over the top or a quick diagonal run punishes it.",
+    zones: [[55,2,20,14],[55,84,20,14]]
+  },
+  "3-4-3": {
+    label: "Opponent: 3-4-3",
+    recommended: ["4-2-3-1", "4-1-4-1", "4-4-2"],
+    overload: "Their high front 3 + flat 4 leaves the back 3 exposed to direct balls in behind, and the half-spaces wide of midfield are open.",
+    weaknesses: [
+      "Back 3 can be isolated in wide channels (no natural fullback cover)",
+      "Half-spaces between their flat midfield 4 and back 3 if midfield is dragged out of position",
+      "High line vulnerable to pace in behind, especially in transition"
+    ],
+    plan: [
+      "Play quick combinations into the half-spaces either side of their back 3",
+      "Use a fast forward to run the channel between their wide CB and the touchline",
+      "Exploit transitions — win the ball and go vertical immediately before their front 3 can track back"
+    ],
+    avoid: [
+      "Don't dwell on the ball near their high press — they commit numbers forward and counter hard",
+      "Avoid playing wide 1v1 against their wing-backs without quick support — they're disciplined defensively"
+    ],
+    keyTrigger: "If their wing-back is caught upfield after an attack, the channel behind their back 3 on that side is huge — a switch + ball in behind is lethal.",
+    zones: [[58,0,18,22],[58,78,18,22]]
+  },
+  "5-3-2": {
+    label: "Opponent: 5-3-2",
+    recommended: ["4-2-3-1", "4-3-3", "3-4-3"],
+    overload: "Extremely compact and hard to break centrally — overloads must come from deep rotations and patient wide combinations.",
+    weaknesses: [
+      "Space at the very top of the box if their back 5 sits deep (low block tendency)",
+      "Wing-backs can be turned/isolated 2v1 with quick combinations",
+      "Two strikers can be bypassed easily in build-up — overload your defensive third 4v2/4v3"
+    ],
+    plan: [
+      "Build calmly with a back 3/4 to draw their strikers, then progress through midfield with extra numbers",
+      "Combine 2v1 against a single wing-back using a winger + underlapping midfielder",
+      "Use crosses/cutbacks from the half-space — five at the back can struggle with cutback runners arriving late"
+    ],
+    avoid: [
+      "Don't expect to break them down centrally with one pass — patience and rotation are required",
+      "Avoid low-quality crosses into a crowded box — five defenders will win most aerial duels"
+    ],
+    keyTrigger: "When a wing-back steps to press, the half-space behind them opens for a late-arriving midfielder — time the run to arrive as the ball is played.",
+    zones: [[68,12,15,20],[68,68,15,20]]
+  },
+  "4-1-4-1": {
+    label: "Opponent: 4-1-4-1",
+    recommended: ["4-3-3", "3-5-2", "4-2-3-1"],
+    overload: "The lone pivot is the key — overload around them, and the flat midfield 4 can be split centrally with quick one-touch play.",
+    weaknesses: [
+      "Single pivot can be overloaded 2v1 or 3v1 in central areas",
+      "Half-spaces beside the pivot are the easiest entry into their structure",
+      "Wide midfielders tucking in leaves fullbacks exposed in wide areas"
+    ],
+    plan: [
+      "Position two players either side of their lone pivot to create a passing triangle they can't cover alone",
+      "Use your fullbacks/wing-backs to overlap when their wide midfielders narrow",
+      "Play quick vertical balls into forwards dropping into the space the pivot can't reach"
+    ],
+    avoid: [
+      "Don't funnel everything through one central channel — the pivot will screen it",
+      "Avoid slow wide build-up that allows their midfield 4 to shift across as a unit"
+    ],
+    keyTrigger: "If two of your players occupy the half-spaces either side of the pivot simultaneously, one will always be free — find that player quickly.",
+    zones: [[44,30,14,15],[44,55,14,15]]
+  },
+  "4-5-1": {
+    label: "Opponent: 4-5-1",
+    recommended: ["4-3-3", "4-2-3-1", "3-4-3"],
+    overload: "Likely a deep/mid block setup — patience, switches of play, and movement to drag midfielders out of their bank of 5 are key.",
+    weaknesses: [
+      "Lone striker means build-up overloads (4v1) are easy if you stay composed",
+      "Bank of 5 is compact but can be shifted side to side — repeated switches create gaps",
+      "Space between their midfield bank and back 4 if midfield drops too deep"
+    ],
+    plan: [
+      "Build with a back 3/4 and goalkeeper involvement to draw the lone striker out of position",
+      "Use repeated switches of play (side to side) to force the bank of 5 to shift until a gap appears",
+      "Get a midfielder to receive between the lines (between bank of 5 and back 4) facing forward"
+    ],
+    avoid: [
+      "Don't rush — forcing the issue against a packed midfield leads to turnovers and counters",
+      "Avoid crossing early into a well-organized back 4 with no runners arriving"
+    ],
+    keyTrigger: "After 3-4 quick switches of play, a wide midfielder in the bank of 5 will be slow to shift — that's the moment to attack the gap they leave centrally.",
+    zones: [[48,35,16,30]]
+  }
+};
+
+// Defensive block data
+const BLOCKS = [
+  {
+    id: "low",
+    title: "Low Block",
+    icon: "▼",
+    desc: "Opponent defends with majority of players within 25-30 yards of their own goal, inviting you onto the ball.",
+    height: 0.18, // for diagram, fraction of pitch from their goal
+    sections: [
+      {
+        type: "target", title: "What it looks like",
+        items: [
+          "Compact banks of 4-4-1/4-4-2 or 5-4-1, very little gap between lines",
+          "Limited pressing — they let you have the ball in your own half and midfield",
+          "Box is crowded; aerial duels and second balls heavily favor them"
+        ]
+      },
+      {
+        type: "target", title: "How to break it down",
+        items: [
+          "Patience: rotate the ball side to side to shift their block and create small gaps",
+          "Use overloads in wide areas (3v2) to get crosses/cutbacks from the half-space",
+          "Quick combination play and 1-2s in tight areas around the box — their defenders are reluctant to step out",
+          "Shots from distance when shape is set — rebounds in a crowded box can create chances",
+          "Underlapping runs from midfield arriving late into the box, harder to track than wingers"
+        ]
+      },
+      {
+        type: "warn", title: "What to avoid",
+        items: [
+          "Hitting early crosses into a set, organized box — low success rate",
+          "Forcing the same central pass repeatedly — it's the most protected zone",
+          "Rushing — a low block thrives on you panicking and giving the ball away cheaply"
+        ]
+      }
+    ],
+    keyTrigger: "Watch for a fullback who steps out to press — that's the moment a half-space opens for a runner from midfield to exploit."
+  },
+  {
+    id: "mid",
+    title: "Mid Block",
+    icon: "■",
+    desc: "Opponent sets their defensive line around the halfway line/their own half, pressing in waves rather than individually.",
+    height: 0.42,
+    sections: [
+      {
+        type: "target", title: "What it looks like",
+        items: [
+          "Defensive line sits around the halfway line; pressing triggered by certain passes (e.g. to fullback, or backwards pass)",
+          "Compact but with more space between lines than a low block",
+          "Designed to force you wide and limit central penetration"
+        ]
+      },
+      {
+        type: "target", title: "How to break it down",
+        items: [
+          "Find the 'pockets' between their midfield and defensive lines — a player turning to face goal here is dangerous",
+          "Use your goalkeeper and CBs to draw the press, then play through the space they vacate",
+          "Switch the angle of attack quickly before their press resets",
+          "Direct, fast combinations through midfield while their lines are still organizing"
+        ]
+      },
+      {
+        type: "warn", title: "What to avoid",
+        items: [
+          "Slow, sideways build-up with no purpose — invites their press to engage and win the ball in a dangerous area",
+          "Playing into pressing triggers (e.g. square passes across your defense) without an escape option"
+        ]
+      }
+    ],
+    keyTrigger: "The moment their press is triggered (e.g. a pass into your fullback), a central or opposite-side passing lane briefly opens — have a player ready to receive on the turn."
+  },
+  {
+    id: "high",
+    title: "High Block / High Press",
+    icon: "▲",
+    desc: "Opponent presses aggressively in your defensive third, aiming to win the ball high and create quick chances.",
+    height: 0.75,
+    sections: [
+      {
+        type: "target", title: "What it looks like",
+        items: [
+          "Forwards and midfielders press your CBs and GK immediately after restarts",
+          "Often man-oriented — pressing players follow specific opponents",
+          "High risk for them: space behind their defensive line is large"
+        ]
+      },
+      {
+        type: "target", title: "How to break it down",
+        items: [
+          "Play through the press with quick, simple combinations — bait a presser then release before they arrive",
+          "Use your goalkeeper as an extra passing option to create numerical superiority (e.g. 3v2)",
+          "Go direct/long into the space behind their high line if your forwards have a pace advantage",
+          "Switch quickly to the far side — their press is usually slower to reset across the pitch"
+        ]
+      },
+      {
+        type: "warn", title: "What to avoid",
+        items: [
+          "Playing short under pressure without an escape — turnovers here are immediately dangerous",
+          "Predictable build-up patterns — a well-drilled press will read and intercept",
+          "Taking too many touches on the ball facing your own goal"
+        ]
+      }
+    ],
+    keyTrigger: "If a presser commits and is beaten by one pass, the next line of pressure is often out of position — that's the moment to go vertical and break the press fully."
+  },
+  {
+    id: "midblock-counter",
+    title: "Sitting Deep & Countering",
+    icon: "⤴",
+    desc: "Opponent defends deep deliberately, absorbs pressure, then breaks at speed when they win the ball (common 'park the bus + counter' approach).",
+    height: 0.2,
+    sections: [
+      {
+        type: "target", title: "What it looks like",
+        items: [
+          "Similar shape to a low block, but with fast forwards held high specifically to counter",
+          "Very narrow and disciplined — minimal risk-taking defensively",
+          "Goal threat almost entirely from transitions and set pieces"
+        ]
+      },
+      {
+        type: "target", title: "How to manage it",
+        items: [
+          "Keep a defensive numbers advantage even while attacking — don't overcommit fullbacks both at once",
+          "Have a designated 'rest defender' (often a #6 or CB stepping up) to immediately stop the counter",
+          "Win the ball back quickly if lost near their box — counter-press rather than retreat",
+          "Be patient in possession — don't force risky central passes that, if intercepted, launch their counter"
+        ]
+      },
+      {
+        type: "warn", title: "What to avoid",
+        items: [
+          "Both fullbacks bombing forward simultaneously — leaves a 2v2 or worse in transition",
+          "Loose central passes in your own half — the easiest way to gift them a counter-attack",
+          "Chasing the game recklessly if it goes 0-0 late — increases space for their counters"
+        ]
+      }
+    ],
+    keyTrigger: "The instant you lose the ball in their half, the first 3 seconds are critical — immediate counter-pressure (or recovery runs) prevents their break before it starts."
+  }
+];
+
+// Pressing & transitions data
+const PRESSING = [
+  {
+    id: "press-triggers",
+    title: "Pressing Triggers",
+    icon: "⚡",
+    desc: "Specific moments that should signal your team to press as a unit, rather than chasing the ball individually.",
+    sections: [
+      {
+        type: "target", title: "Common triggers to press",
+        items: [
+          "Pass played backwards or sideways — momentum is against the opponent, harder for them to play forward quickly",
+          "Heavy or loose first touch — the ball is temporarily 'free'",
+          "Pass into a wide player with their back to goal — limited options, can be trapped against the touchline",
+          "Pass into a player who is facing their own goal — they can't see the press coming",
+          "Goalkeeper distribution under pressure — forces a rushed pass"
+        ]
+      },
+      {
+        type: "key", title: "Coaching point",
+        items: [
+          "Pressing should be coordinated — the nearest player presses the ball while others cover passing lanes, not just chase. One player presses, others shadow/cut angles."
+        ]
+      }
+    ],
+    keyTrigger: "Train players to recognize these 5 triggers as a 'go' signal — the whole team should shift and compress simultaneously, not just the nearest defender."
+  },
+  {
+    id: "counter-press",
+    title: "Counter-Pressing (after losing the ball)",
+    icon: "↺",
+    desc: "Immediately pressuring the opponent in the seconds after losing possession, before they can organize.",
+    sections: [
+      {
+        type: "target", title: "Principles",
+        items: [
+          "The 5-second rule: if the ball isn't won back within ~5 seconds, the team should reset into its defensive shape",
+          "Players closest to the ball converge immediately — surround the opponent who won it",
+          "Cut off the easiest forward passing options first (the 'release' passes)",
+          "Most effective high up the pitch, where winning the ball back leads directly to a chance"
+        ]
+      },
+      {
+        type: "warn", title: "What to avoid",
+        items: [
+          "Half-hearted counter-press followed by retreating — worst of both worlds, leaves gaps and doesn't win the ball",
+          "Counter-pressing deep in your own half where losing the press leaves you exposed to a direct attack on goal"
+        ]
+      }
+    ],
+    keyTrigger: "The opponent who just won the ball usually needs 1-2 touches to assess options — that's the window. If it closes, drop off into shape rather than chase."
+  },
+  {
+    id: "transition-attack",
+    title: "Transition: Defense to Attack",
+    icon: "→",
+    desc: "The moments immediately after winning the ball back — often the highest-value attacking opportunities.",
+    sections: [
+      {
+        type: "target", title: "Principles",
+        items: [
+          "Opponent shape is disorganized right after losing the ball — look forward first before anything else",
+          "First pass should progress the team (forward or into space), not automatically sideways/back",
+          "Forwards should immediately look to occupy space behind the opponent's defensive line",
+          "Wide players should recognize space on the flanks before opponents recover their shape"
+        ]
+      },
+      {
+        type: "key", title: "Coaching point",
+        items: [
+          "Ask 'can we go forward?' before 'can we keep it?' immediately after winning the ball — the first 2-3 seconds have the highest reward for risk."
+        ]
+      }
+    ],
+    keyTrigger: "If a forward pass is on within 1-2 touches of winning the ball, take it — the opponent's recovery runs are at their slowest in this window."
+  },
+  {
+    id: "transition-defend",
+    title: "Transition: Attack to Defense",
+    icon: "←",
+    desc: "The moments immediately after losing the ball — preventing the opponent's counter-attack before it develops.",
+    sections: [
+      {
+        type: "target", title: "Principles",
+        items: [
+          "Nearest player(s) delay/counter-press immediately (see Counter-Pressing) to slow the break",
+          "Players furthest forward sprint back to regain defensive numbers — don't wait to see what happens",
+          "Identify and track the opponent's most dangerous outlet (fastest forward / best passer) first",
+          "Reform a defensive line/shape rather than chasing the ball man-to-man across the pitch"
+        ]
+      },
+      {
+        type: "warn", title: "What to avoid",
+        items: [
+          "Ball-watching — the danger often comes from a player making a run you haven't tracked",
+          "Committing a defender to a 50/50 challenge when staying goal-side would be safer in a numbers-down situation"
+        ]
+      }
+    ],
+    keyTrigger: "In a transition where you're outnumbered, the priority is to delay and force play wide/backward — buying time for teammates to recover is more valuable than winning the ball immediately."
+  }
+];
+
+/* ============================================================
+   PITCH RENDERING
+   ============================================================ */
+
+function renderMiniPitch(formationKey) {
+  const shape = FORMATION_SHAPES[formationKey];
+  let dots = shape.map(([x,y]) =>
+    `<circle cx="${x}" cy="${y}" r="2.6" fill="var(--accent)" stroke="#0F2818" stroke-width="0.6"/>`
+  ).join('');
+  return `<svg class="mini-pitch" viewBox="0 0 145 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    ${pitchMarkings()}
+    ${dots}
+  </svg>`;
+}
+
+function pitchMarkings() {
+  return `
+    <rect x="0" y="0" width="145" height="100" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="0.6"/>
+    <line x1="72.5" y1="0" x2="72.5" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="0.5"/>
+    <circle cx="72.5" cy="50" r="9" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="0.5"/>
+    <rect x="0" y="21" width="14" height="58" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="0.5"/>
+    <rect x="131" y="21" width="14" height="58" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="0.5"/>
+  `;
+}
+
+function renderComparisonPitch(yourFormation, oppFormation, zones) {
+  const yourShape = FORMATION_SHAPES[yourFormation];
+  const oppShape = FORMATION_SHAPES[oppFormation];
+
+  // your team attacks left->right, opponent shape mirrored (they defend their goal on the right)
+  const yourDots = yourShape.map(([x,y]) =>
+    `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--accent)" stroke="#0F2818" stroke-width="0.5"/>`
+  ).join('');
+
+  const oppDots = oppShape.map(([x,y]) => {
+    const mx = 145 - x; // mirror horizontally so they defend right-side goal
+    return `<circle cx="${mx}" cy="${y}" r="2.4" fill="var(--danger)" stroke="#0F2818" stroke-width="0.5"/>`;
+  }).join('');
+
+  const zoneRects = (zones || []).map(([x,y,w,h]) => {
+    const mx = 145 - x - w;
+    return `<rect x="${mx}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--amber)" opacity="0.22"/>
+            <rect x="${mx}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="var(--amber)" stroke-width="0.6" stroke-dasharray="2,2" opacity="0.6"/>`;
+  }).join('');
+
+  return `<svg class="pitch-stage" viewBox="0 0 145 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+    ${pitchMarkings()}
+    ${zoneRects}
+    ${oppDots}
+    ${yourDots}
+    <text x="3" y="6" font-family="Roboto Mono, monospace" font-size="4" fill="var(--accent)">YOU</text>
+    <text x="142" y="6" font-family="Roboto Mono, monospace" font-size="4" fill="var(--danger)" text-anchor="end">OPP</text>
+  </svg>`;
+}
+
+function renderBlockPitch(heightFraction) {
+  // heightFraction: how far up the pitch (0 = own goal line, 1 = opponent goal line) the defensive block sits
+  // opponent defends the right goal; their block line sits at x = 145 * (1 - heightFraction) roughly inverted
+  const lineX = 145 * (1 - heightFraction);
+  const blockDots = [];
+  // back line
+  const backXs = [lineX + 18, lineX + 12, lineX + 12, lineX + 18];
+  const backYs = [15, 38, 62, 85];
+  backXs.forEach((x,i) => blockDots.push([Math.min(x,138), backYs[i]]));
+  // mid line
+  const midX = lineX - 8;
+  const midYs = [22, 42, 58, 78];
+  midYs.forEach(y => blockDots.push([Math.max(midX, 5), y]));
+  // striker(s)
+  blockDots.push([Math.max(midX - 22, 5), 50]);
+
+  const dots = blockDots.map(([x,y]) =>
+    `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--danger)" stroke="#0F2818" stroke-width="0.5"/>`
+  ).join('');
+
+  // Shaded block zone
+  const zoneX = Math.max(Math.min(lineX, 138) - 30, 0);
+  const zoneW = Math.min(lineX, 138) - zoneX + 18;
+
+  return `<svg class="pitch-stage" viewBox="0 0 145 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+    ${pitchMarkings()}
+    <rect x="${zoneX}" y="2" width="${zoneW}" height="96" fill="var(--danger)" opacity="0.08"/>
+    ${dots}
+    <text x="142" y="6" font-family="Roboto Mono, monospace" font-size="4" fill="var(--danger)" text-anchor="end">OPP GOAL →</text>
+  </svg>`;
+}
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+
+const main = document.getElementById('main');
+const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlayTitle');
+const overlaySub = document.getElementById('overlaySub');
+const overlayBody = document.getElementById('overlayBody');
+const backBtn = document.getElementById('backBtn');
+const searchInput = document.getElementById('search');
+
+let currentTab = 'formations';
+let searchQuery = '';
+
+function iconClass(type) {
+  if (type === 'warn') return 'icon-warn';
+  if (type === 'key') return 'icon-key';
+  return 'icon-target';
+}
+function iconGlyph(type) {
+  if (type === 'warn') return '!';
+  if (type === 'key') return '★';
+  return '✓';
+}
+
+function renderFormations() {
+  const q = searchQuery.toLowerCase();
+  const filtered = FORMATION_KEYS.filter(f => f.toLowerCase().includes(q) || COUNTERS[f].label.toLowerCase().includes(q));
+
+  if (filtered.length === 0) {
+    main.innerHTML = `<div class="empty">No formations match "${searchQuery}"</div>`;
+    return;
+  }
+
+  main.innerHTML = `
+    <div class="section-label">If opponent lines up in...</div>
+    <div class="grid">
+      ${filtered.map(f => `
+        <div class="card" data-action="formation" data-key="${f}" tabindex="0" role="button">
+          ${renderMiniPitch(f)}
+          <div class="card-title mono">${f}</div>
+          <div class="card-sub">Tap for counters</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderBlocks() {
+  const q = searchQuery.toLowerCase();
+  const filtered = BLOCKS.filter(b => b.title.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q));
+
+  if (filtered.length === 0) {
+    main.innerHTML = `<div class="empty">No blocks match "${searchQuery}"</div>`;
+    return;
+  }
+
+  main.innerHTML = `
+    <div class="section-label">Defensive setups</div>
+    ${filtered.map(b => `
+      <div class="list-card" data-action="block" data-key="${b.id}" tabindex="0" role="button">
+        <div class="list-card-head">
+          <div class="list-card-title">${b.icon} ${b.title}</div>
+          <div class="list-card-icon">VIEW</div>
+        </div>
+        <div class="list-card-desc">${b.desc}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderPressing() {
+  const q = searchQuery.toLowerCase();
+  const filtered = PRESSING.filter(p => p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+
+  if (filtered.length === 0) {
+    main.innerHTML = `<div class="empty">No topics match "${searchQuery}"</div>`;
+    return;
+  }
+
+  main.innerHTML = `
+    <div class="section-label">Pressing & transitions</div>
+    ${filtered.map(p => `
+      <div class="list-card" data-action="pressing" data-key="${p.id}" tabindex="0" role="button">
+        <div class="list-card-head">
+          <div class="list-card-title">${p.icon} ${p.title}</div>
+          <div class="list-card-icon">VIEW</div>
+        </div>
+        <div class="list-card-desc">${p.desc}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function render() {
+  if (currentTab === 'formations') renderFormations();
+  else if (currentTab === 'blocks') renderBlocks();
+  else if (currentTab === 'pressing') renderPressing();
+}
+
+/* ============================================================
+   DETAIL VIEWS
+   ============================================================ */
+
+function openFormationDetail(oppFormation) {
+  const data = COUNTERS[oppFormation];
+  let selectedCounter = data.recommended[0];
+
+  overlayTitle.textContent = oppFormation;
+  overlaySub.textContent = "OPPONENT FORMATION";
+
+  function body() {
+    return `
+      <div class="legend">
+        <span><span class="dot dot-you"></span>Your shape</span>
+        <span><span class="dot dot-opp"></span>Their shape</span>
+        <span><span class="dot dot-zone"></span>Zone to exploit</span>
+      </div>
+      <div class="pitch-stage" id="compPitch">
+        ${renderComparisonPitch(selectedCounter, oppFormation, data.zones)}
+      </div>
+
+      <div class="section-label" style="margin-top:0;">Recommended shapes</div>
+      <div class="toggle-row">
+        ${data.recommended.map(f => `
+          <div class="toggle-btn ${f === selectedCounter ? 'active' : ''}" data-counter="${f}" tabindex="0" role="button">${f}</div>
+        `).join('')}
+      </div>
+
+      <div class="key-trigger"><b>Key trigger:</b> ${data.keyTrigger}</div>
+
+      <div class="block">
+        <div class="block-head">
+          <div class="block-icon icon-target">✓</div>
+          <div class="block-title">Where to overload</div>
+        </div>
+        <p>${data.overload}</p>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <div class="block-icon icon-target">✓</div>
+          <div class="block-title">Weaknesses to target</div>
+        </div>
+        <ul>${data.weaknesses.map(w => `<li>${w}</li>`).join('')}</ul>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <div class="block-icon icon-target">✓</div>
+          <div class="block-title">Game plan</div>
+        </div>
+        <ul>${data.plan.map(p => `<li>${p}</li>`).join('')}</ul>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <div class="block-icon icon-warn">!</div>
+          <div class="block-title">Avoid</div>
+        </div>
+        <ul>${data.avoid.map(a => `<li>${a}</li>`).join('')}</ul>
+      </div>
+    `;
+  }
+
+  function rerenderPitchAndToggles() {
+    overlayBody.innerHTML = body();
+    bindToggles();
+  }
+
+  function bindToggles() {
+    overlayBody.querySelectorAll('[data-counter]').forEach(el => {
+      el.addEventListener('click', () => {
+        selectedCounter = el.dataset.counter;
+        rerenderPitchAndToggles();
+      });
+    });
+  }
+
+  rerenderPitchAndToggles();
+  openOverlay();
+}
+
+function renderSection(section) {
+  return `
+    <div class="block">
+      <div class="block-head">
+        <div class="block-icon ${iconClass(section.type)}">${iconGlyph(section.type)}</div>
+        <div class="block-title">${section.title}</div>
+      </div>
+      <ul>${section.items.map(i => `<li>${i}</li>`).join('')}</ul>
+    </div>
+  `;
+}
+
+function openBlockDetail(blockId) {
+  const data = BLOCKS.find(b => b.id === blockId);
+  overlayTitle.textContent = data.title;
+  overlaySub.textContent = "DEFENSIVE BLOCK";
+
+  overlayBody.innerHTML = `
+    <div class="pitch-stage">${renderBlockPitch(data.height)}</div>
+    <div class="key-trigger"><b>Key trigger:</b> ${data.keyTrigger}</div>
+    ${data.sections.map(renderSection).join('')}
+  `;
+  openOverlay();
+}
+
+function openPressingDetail(id) {
+  const data = PRESSING.find(p => p.id === id);
+  overlayTitle.textContent = data.title;
+  overlaySub.textContent = "PRESSING & TRANSITIONS";
+
+  overlayBody.innerHTML = `
+    <div class="key-trigger"><b>Key trigger:</b> ${data.keyTrigger}</div>
+    ${data.sections.map(renderSection).join('')}
+  `;
+  openOverlay();
+}
+
+function openOverlay() {
+  overlay.classList.add('open');
+  overlayBody.scrollTop = 0;
+  overlay.scrollTop = 0;
+}
+function closeOverlay() {
+  overlay.classList.remove('open');
+}
+
+/* ============================================================
+   EVENT BINDING
+   ============================================================ */
+
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  currentTab = tab.dataset.tab;
+  searchInput.value = '';
+  searchQuery = '';
+  render();
+});
+
+main.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-action]');
+  if (!card) return;
+  const action = card.dataset.action;
+  const key = card.dataset.key;
+  if (action === 'formation') openFormationDetail(key);
+  else if (action === 'block') openBlockDetail(key);
+  else if (action === 'pressing') openPressingDetail(key);
+});
+
+main.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('[data-action]');
+  if (!card) return;
+  e.preventDefault();
+  card.click();
+});
+
+backBtn.addEventListener('click', closeOverlay);
+backBtn.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeOverlay(); }
+});
+
+searchInput.addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  render();
+});
+
+// Initial render
+render();
+
+// PWA service worker registration (optional, ignored if file missing)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
